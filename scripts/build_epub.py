@@ -27,6 +27,9 @@ BUILD_DIR = ROOT / "build"
 OUT_EPUB = BUILD_DIR / "The Projection of the Astral Body.epub"
 
 BOOK_UUID = "urn:uuid:7c4b9e2a-1929-4a8e-b3c1-6e9d5f2a8c14"
+# The Reader's Edition: its number (raise it for each release) and who prepared it
+EDITION, EDITION_YEAR, EDITOR = "1.1", "2026", "Daniel Stout II"
+REPO = "https://github.com/djstout/the-projection-of-the-astral-body"
 BOOK_TITLE = "The Projection of the Astral Body"
 
 # ---------------------------------------------------------------------------
@@ -1494,9 +1497,10 @@ def build_title_xhtml() -> str:
   <p class="book-author">Hereward Carrington</p>
   <p class="book-author-sub">Author of <em>Your Psychic Powers: and How to Develop Them</em>,<br/><em>Higher Psychical Development</em>, <em>Modern Psychical Phenomena</em>, etc.</p>
   <p class="colophon-small">London: Rider &amp; Co. · Paternoster House, E.C. · 1929</p>
+  <p class="colophon-small">Reader’s Edition EDITION · Prepared by EDITOR</p>
 </div>
 """
-    return wrap_xhtml(BOOK_TITLE, body.strip())
+    return wrap_xhtml(BOOK_TITLE, body.strip().replace("EDITION", EDITION).replace("EDITOR", EDITOR))
 
 
 def build_frontispiece_xhtml() -> str:
@@ -1524,9 +1528,12 @@ def build_epigraphs_xhtml() -> str:
   <div class="colophon" epub:type="colophon">
     <p class="colophon-imprint">First Published · February, 1929<br/>Reprinted · August, 1929<br/>Printed in Great Britain at The Mayflower Press, Plymouth.<br/>William Brendon &amp; Son, Ltd.</p>
     <p class="colophon-note"><strong>About this Reader’s Edition:</strong> Digitized and proofread directly from the August 1929 Rider &amp; Co. first edition, restoring all twelve original plates, all forty-eight footnotes by Muldoon and Carrington (with pop-up links), original 1929 page anchors, and a clickable A–Z Index. First published in 1929; public domain in the United States.</p>
+    <p class="colophon-note"><strong>This Edition:</strong> Reader’s Edition EDITION, EDITION_YEAR. Prepared by EDITOR. The latest version, the scan it was made from and the scripts that build it are at <a href="REPO">REPO_SHORT</a>, where you can also report a mistake.</p>
   </div>
 </div>
 """
+    body = (body.replace("EDITION_YEAR", EDITION_YEAR).replace("REPO_SHORT", REPO.removeprefix("https://"))
+            .replace("REPO", REPO).replace("EDITION", EDITION).replace("EDITOR", EDITOR))
     return wrap_xhtml("Epigraphs & Edition Note", body.strip())
 
 
@@ -2110,6 +2117,8 @@ def build_opf(xhtml_files: list[str], image_files: list[str]) -> str:
     <meta refines="#creator1" property="file-as">Muldoon, Sylvan J.</meta>
     <dc:creator id="creator2">Hereward Carrington</dc:creator>
     <meta refines="#creator2" property="role" scheme="marc:relators">aut</meta>
+    <dc:contributor id="editor">{EDITOR}</dc:contributor>
+    <meta refines="#editor" property="role" scheme="marc:relators">edt</meta>
     <meta refines="#creator2" property="file-as">Carrington, Hereward</meta>
     <dc:language>en</dc:language>
     <dc:date>1929</dc:date>
