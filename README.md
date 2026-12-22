@@ -29,14 +29,14 @@ phone or e-reader, or print it.
 
 ### The Reader's Edition
 
-| | |
+| File | Description |
 |---|---|
 | [**EPUB**](https://github.com/djstout/the-projection-of-the-astral-body/releases/latest/download/The.Projection.of.the.Astral.Body.epub) | For a phone, tablet or e-reader: Apple Books, KOReader, Kobo, Moon+ Reader, ReadEra, Thorium and others. This is the edition at its best: footnotes pop up, and the contents, plates and index are a tap away. |
 | [**PDF**](https://github.com/djstout/the-projection-of-the-astral-body/releases/latest/download/The.Projection.of.the.Astral.Body.pdf) | For a computer, or for printing: 396 pages at 6 × 9 inches, with every link working. |
 
 ### The original book
 
-| | |
+| File | Description |
 |---|---|
 | [**PDF**](https://archive.org/download/1929MuldoonCarringtonTheProjectionOfTheAstralBody/1929__muldoon_carrington___the_projection_of_the_astral_body.pdf) | The 1929 first edition as scanned, page by page. Use it to check anything in this edition. |
 
@@ -122,7 +122,7 @@ build/           the EPUB (the PDF is attached to releases instead)
 
 ### Documentation
 
-| | |
+| Guide | What it covers |
 |---|---|
 | [How the build works](docs/how-the-build-works.md) | Each step from OCR to EPUB, and how to change things |
 | [Proofreading](docs/proofreading.md) | Checking the text against the scan and recording a fix |
