@@ -6,6 +6,7 @@ Run these after every change:
 python3 scripts/build_epub.py
 python3 scripts/check_epub.py
 python3 scripts/find_ocr_errors.py
+python3 scripts/compare_scan.py
 epubcheck "build/The Projection of the Astral Body.epub"
 ```
 

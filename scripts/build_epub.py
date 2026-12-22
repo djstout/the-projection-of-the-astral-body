@@ -28,7 +28,7 @@ OUT_EPUB = BUILD_DIR / "The Projection of the Astral Body.epub"
 
 BOOK_UUID = "urn:uuid:7c4b9e2a-1929-4a8e-b3c1-6e9d5f2a8c14"
 # The Reader's Edition: its number (raise it for each release) and who prepared it
-EDITION, EDITION_YEAR, EDITOR = "1.1", "2026", "Daniel Stout II"
+EDITION, EDITION_YEAR, EDITOR = "1.2", "2026", "Daniel Stout II"
 REPO = "https://github.com/djstout/the-projection-of-the-astral-body"
 BOOK_TITLE = "The Projection of the Astral Body"
 
@@ -594,7 +594,7 @@ FOOTNOTES: dict[tuple[int, int], str] = {
         'can work separately or in collaboration. The crypto-conscious mind, which '
         'controls the movements of the body, takes its suggestions from the strong '
         'impression (“stress”) in the memory, and works them out in good order. The '
-        'department giving the suggestions to the crypto-conscious is not the department '
+        'department giving the suggestions to the crpyto-conscious is not the department '   # sic, as printed
         'which controls the body, making it act-out the drama.\n\n'
         'The controlling power is the crypto-conscious. As the suggestion of the mother’s '
         'death comes along, the mind goes off at a tangent, and the impression of being '
@@ -681,6 +681,15 @@ FOOTNOTES: dict[tuple[int, int], str] = {
 # Scan-verified proofreading corrections applied exact-once to original OCR.
 # ---------------------------------------------------------------------------
 PROOFREADING: list[tuple[int, str, str]] = [
+    # Found by comparing the edition with the scan's text layer and Apple Vision (scripts/compare_scan.py)
+    (38, "in Psychomatic phenomena", "in Psychomantic phenomena"),
+    (42, "I was upright from", "I was uprighted from"),                  # Muldoon's word, as on pp. 26 and 104
+    (139, "astral body uprightly directly", "astral body uprighted directly"),
+    (107, "turn toward physical culture rather than psychological culture.",
+     "turn toward physical culture rather than psychical culture."),
+    (160, "thirst must be appeared;", "thirst must be appeased;"),
+    (226, "my children are, den", "my chilren are, den"),               # the speaker's accent, as printed
+    (267, "an ali-absorbing", "an all-absorbing"),
     (2, "Printed in Great Britain at",
      "Printed in Great Britain at\nThe Mayflower Press, Plymouth. William Brendon & Son, Ltd."),
     (12, "docu-ment", "document"),
@@ -758,6 +767,22 @@ PROOFREADING: list[tuple[int, str, str]] = [
     (277, "\nZ\n", "\n## Z\n"),
 ]
 
+# The book's own misprints, kept as printed (the edition's policy): (OCR page, the word as the OCR corrected it, the
+# word as printed). Each is listed in proofreading/book-errors.md. Set KEEP_MISPRINTS to False to correct them all.
+KEEP_MISPRINTS = True
+MISPRINTS: list[tuple[int, str, str]] = [
+    (39, "now and throughout eternity", "now and thoughout eternity"),
+    (42, "staring straight ahead", "staring stright ahead"),
+    (65, "I eventually discovered", "I eventally discovered"),
+    (65, "died because he", "died beause he"),
+    (102, "materializes, constituting", "materializes, constituing"),
+    (123, "its derivatives,", "its derivitives,"),
+    (124, "his assertion that", "his asserton that"),
+    (129, "for consciousness uses up", "for consciouness uses up"),         # "consciou-/ness"
+    (134, "your consciousness grows dim", "your consciouness grows dim"),
+    (167, "after unconsciousness has", "after unconsciouness has"),
+]
+
 PROOFREADING_MULTI: list[tuple[int, str, str, int]] = [
     (44, "con-scious", "conscious", 2),
 ]
@@ -799,7 +824,47 @@ KEEP_HYPHEN_PREFIXES = {
 # ---------------------------------------------------------------------------
 # Parse OCR.md into pages 1..277 and apply PROOFREADING
 # ---------------------------------------------------------------------------
-def load_pages() -> dict[int, str]:
+ITALICS = ROOT / "proofreading" / "italics.md"
+
+
+def apply_italics(pages: dict[int, str]) -> int:
+    """Set the phrases listed in proofreading/italics.md (made by find_italics.py) in italics, as *…*."""
+    if not ITALICS.exists():
+        return 0
+    text = ITALICS.read_text(encoding="utf-8")
+    rows = re.findall(r"^\| (\d+) \| (\d+) \| (.+?) \| (?:keep)? ?\|$", text, re.M)
+    # (rows marked `drop` do not match, and so are skipped)
+    done = 0
+    spans: dict[int, set[tuple[int, int]]] = {}     # every phrase is found in the text as it was, then all are set
+    for pg, n, phrase in rows:
+        pg, n = int(pg), int(n)
+        rx = re.compile(r"(?<!\w)" + r"\s+".join(re.escape(w) for w in phrase.split(" ")) + r"(?!\w)")
+        found = list(rx.finditer(pages.get(pg, "")))
+        if len(found) < n:
+            raise ValueError(f"italics.md: {phrase!r} occurs {len(found)} times on OCR page {pg}, not {n} or more")
+        spans.setdefault(pg, set()).add(found[n - 1].span())
+    for pg, sp in spans.items():
+        t, last = pages[pg], None
+        for a, b in sorted(sp, reverse=True):
+            if (last is not None and b > last) or t[a - 1:a] == "*" == t[b:b + 1]:
+                continue                                 # overlaps a phrase already set, or is in italics already
+            t = t[:a] + "*" + t[a:b] + "*" + t[b:]
+            last, done = a, done + 1
+        pages[pg] = t
+    paras = re.findall(r"^\| (\d+) \| ([^|]+?) \|$", text.split("## Whole paragraphs")[-1], re.M)
+    for pg, begins in paras:
+        pg = int(pg)
+        rx = re.compile(r"(^\s*|\n\s*\n)(" + r"\s+".join(re.escape(w) for w in begins.split()) + r"(?:.|\n(?!\n))*)")
+        m = rx.search(pages[pg])
+        if not m:
+            raise ValueError(f"italics.md: no paragraph on OCR page {pg} begins {begins!r}")
+        body = m.group(2).rstrip()
+        pages[pg] = pages[pg][:m.start(2)] + "*" + body + "*" + pages[pg][m.start(2) + len(body):]
+        done += 1
+    return done
+
+
+def load_pages(italics: bool = True) -> dict[int, str]:
     raw = OCR_PATH.read_text(encoding="utf-8")
     chunks = re.split(r"\n*---\n+<!-- Page (\d+) -->\n*", raw)
     pages: dict[int, str] = {1: chunks[0]}
@@ -816,6 +881,12 @@ def load_pages() -> dict[int, str]:
             )
         pages[ocr_p] = pages[ocr_p].replace(wrong, right, 1)
 
+    for ocr_p, right, printed in MISPRINTS if KEEP_MISPRINTS else []:
+        c = pages[ocr_p].count(right)
+        if c != 1:
+            raise ValueError(f"MISPRINTS failed on OCR p.{ocr_p}: expected 1 match for {right!r}, found {c}")
+        pages[ocr_p] = pages[ocr_p].replace(right, printed, 1)
+
     for ocr_p, wrong, right, expected in PROOFREADING_MULTI:
         c = pages[ocr_p].count(wrong)
         if c != expected:
@@ -829,6 +900,8 @@ def load_pages() -> dict[int, str]:
             return f"[FN:{p}:{int(m.group(1))}]"
         pages[ocr_p] = re.sub(r"\s*\$\s*\^\{(\d+)\}\s*\$", _repl, pages[ocr_p])
 
+    if italics:
+        apply_italics(pages)
     return pages
 
 
@@ -913,20 +986,46 @@ def clean_punctuation_spacing(s: str) -> str:
     return s
 
 
+def double_quotes(s: str) -> str:
+    """Curl the straight double quotes of one paragraph. The OCR often spaces them (`a " ghost " inside`), so a mark
+    with a space on both sides is decided by whether a quotation is open; a mark against a word on one side only
+    opens or closes by that side. Spaces between a mark and its quotation are taken out."""
+    out, open_, i = [], False, 0
+    edge = "([—\x00"                                  # what may come before an opening mark, besides a space
+    for m in re.finditer(r' *["“”] *', s):
+        before = s[m.start() - 1] if m.start() else ""
+        after = s[m.end()] if m.end() < len(s) else ""
+        spaced_before = m.group().startswith(" ") or before == "" or before in edge
+        spaced_after = m.group().endswith(" ") or after == "" or after in ".,;:!?)]—\x00"
+        if "“" in m.group() or "”" in m.group():       # the OCR curled some itself: keep them, and count them
+            opening = "“" in m.group()
+        elif re.search(r"[:;]$", s[:m.start()].rstrip()) and after.isupper():   # enquired : " Did
+            opening = True
+        elif spaced_before and not spaced_after:
+            opening = True
+        elif spaced_after and not spaced_before:
+            opening = False
+        else:
+            opening = not open_
+        out.append(s[i:m.start()])
+        if opening:
+            out.append((" " if m.group().startswith(" ") else "") + "“")
+        else:
+            out.append("”" + (" " if m.group().endswith(" ") and after not in ",;:!?)]" else ""))   # ". . ." keeps its space
+        open_, i = opening, m.end()
+    out.append(s[i:])
+    return "".join(out)
+
+
 def smart_quotes(s: str) -> str:
     """Convert straight quotes to typographic curly quotes (outside HTML tags)."""
-    s = re.sub(r'(^|[\s(\[—\x00])" +', r'\1"', s)
-    s = re.sub(r' +"([.,;:!?\)\]\s\x00]|$)', r'"\1', s)
     s = re.sub(r"(?<=[A-Za-z0-9])'(?=[A-Za-z0-9])", "’", s)
     s = re.sub(r"(?<=s)'(?=\s|[.,;:!?\)\]\x00]|$)", "’", s)
     s = re.sub(r"(^|[\s(\[“\"—\x00])' +", r"\1'", s)
     s = re.sub(r" +'([.,;:!?\)\]\s\"”\x00]|$)", r"'\1", s)
     s = re.sub(r"(^|[\s(\[“\"—\x00])'", r"\1‘", s)
     s = s.replace("'", "’")
-    s = re.sub(r"’\s+\"(?=\s|\[|\x00|$|[.,;:!?])", "’”", s)
-    s = re.sub(r'(^|[\s(\[‘—\x00])"', r"\1“", s)
-    s = s.replace('"', "”")
-    return s
+    return double_quotes(s)
 
 
 def should_keep_hyphen(left: str, right: str, vocab: set[str]) -> bool:
@@ -1090,7 +1189,7 @@ def parse_page_blocks(ocr_p: int, raw_text: str, vocab: set[str], first_page_of_
             and merged[-1][0] == "p"
             and merged[-1][1].strip() not in SHORT_STANDALONE
             and (
-                (re.search(r"(?:[a-z,\-—;:]|\bI)$", merged[-1][1].rstrip())
+                (re.search(r"(?:[a-z,\-—;:]|\bI)$", merged[-1][1].rstrip().rstrip("*"))   # *: italics
                  and not re.match(r"^(?:[a-z]\.|[1-9]\.|“\s*—)", txt))
                 or (re.search(r"(?:i\.e\.|e\.g\.)$", merged[-1][1].rstrip()) and re.match(r"^[a-z]", txt))
                 or (merged[-1][1].rstrip().endswith(":") and re.match(r"^[a-z]", txt))
@@ -1221,7 +1320,7 @@ def build_chapter(
             and stream
             and stream[-1][0] == "p"
             and (
-                not re.search(r'[.!?:”"\)\]]$', str(stream[-1][1]).rstrip())
+                not re.search(r'[.!?:”"\)\]]$', str(stream[-1][1]).rstrip().rstrip("*"))
                 or (re.search(r"(?:i\.e\.|e\.g\.)$", str(stream[-1][1]).rstrip()) and re.match(r"^[a-z]", p_blocks[0][1]))
             )
         ):
@@ -1527,14 +1626,36 @@ def build_epigraphs_xhtml() -> str:
   <hr class="section-rule"/>
   <div class="colophon" epub:type="colophon">
     <p class="colophon-imprint">First Published · February, 1929<br/>Reprinted · August, 1929<br/>Printed in Great Britain at The Mayflower Press, Plymouth.<br/>William Brendon &amp; Son, Ltd.</p>
-    <p class="colophon-note"><strong>About this Reader’s Edition:</strong> Digitized and proofread directly from the August 1929 Rider &amp; Co. first edition, restoring all twelve original plates, all forty-eight footnotes by Muldoon and Carrington (with pop-up links), original 1929 page anchors, and a clickable A–Z Index. First published in 1929; public domain in the United States.</p>
-    <p class="colophon-note"><strong>This Edition:</strong> Reader’s Edition EDITION, EDITION_YEAR. Prepared by EDITOR. The latest version, the scan it was made from and the scripts that build it are at <a href="REPO">REPO_SHORT</a>, where you can also report a mistake.</p>
   </div>
 </div>
 """
-    body = (body.replace("EDITION_YEAR", EDITION_YEAR).replace("REPO_SHORT", REPO.removeprefix("https://"))
-            .replace("REPO", REPO).replace("EDITION", EDITION).replace("EDITOR", EDITOR))
-    return wrap_xhtml("Epigraphs & Edition Note", body.strip())
+    return wrap_xhtml("Epigraphs", body.strip())
+
+
+def build_about_xhtml() -> str:
+    """About This Edition: the source, how the text was checked, the copyright, and the edition's credit."""
+    body = f"""<div class="chapter-header">
+  <p class="chapter-kicker">Reader’s Edition</p>
+  <h1>About This Edition</h1>
+  <p class="chapter-fleuron" aria-hidden="true">❦</p>
+</div>
+<p class="first">This Reader’s Edition follows the first edition of <em>The Projection of the Astral Body</em>,
+published by Rider &amp; Co. in London in February 1929. The copy scanned is the reprint of August 1929.</p>
+<p>The text was read from the Internet Archive’s scan of the book
+(<em>1929MuldoonCarringtonTheProjectionOfTheAstralBody</em>) and checked word by word against two further
+readings of the same scan: the scan’s own text layer and Apple Vision. The book’s italics were found from the
+slant of the type on the scan. The twelve plates are cleaned from the scan. The 1929 page numbers are kept: your
+reader’s “go to page” uses them, and the numbers in the <a href="ch20_index.xhtml">Index</a> are links.</p>
+<p>The book’s own misprints are kept as printed. They are listed, with the pages they are on, in the repository
+named below (<em>proofreading/book-errors.md</em>).</p>
+<p>The book entered the public domain in the United States on 1 January 2025. Hereward Carrington died in 1958 and
+Sylvan Muldoon in 1969, so where copyright lasts 70 years after the author’s death, as in the UK and the EU, it may
+still be protected: readers there should check their own law before copying or sharing this edition.</p>
+<h2 class="section-heading">This Edition</h2>
+<p class="first">Reader’s Edition {EDITION}, {EDITION_YEAR}. Prepared by {EDITOR}.</p>
+<p>The latest version, the scan it was made from and the scripts that build it are at
+<a href="{REPO}">{REPO.removeprefix("https://")}</a>, where you can also report a mistake.</p>"""
+    return wrap_xhtml("About This Edition", body)
 
 
 def build_toc_xhtml() -> str:
@@ -1549,6 +1670,7 @@ def build_toc_xhtml() -> str:
     ref_items = [
         '  <li><a href="ch00e_illustrations.xhtml">List of Illustrations (12 Original Plates)</a></li>',
         '  <li><a href="ch20_index.xhtml">Interactive A–Z Index</a></li>',
+        '  <li><a href="ch21_about.xhtml">About This Edition</a></li>',
     ]
 
     body = "\n".join([
@@ -1605,6 +1727,7 @@ def build_nav_xhtml(all_page_anchors: list[tuple[str, str, str]]) -> str:
     for ch in CHAPTERS:
         toc_li.append(f'      <li><a href="{ch["file"]}">{html.escape(str(ch["nav_title"]))}</a></li>')
     toc_li.append('      <li><a href="ch20_index.xhtml">Index</a></li>')
+    toc_li.append('      <li><a href="ch21_about.xhtml">About This Edition</a></li>')
 
     pl_li = [
         f'      <li><a href="{fname}#{aid}">{html.escape(lbl)}</a></li>'
@@ -1655,6 +1778,7 @@ def build_ncx() -> str:
         ("ch00e_illustrations.xhtml", "List of Illustrations"),
     ] + [(str(ch["file"]), str(ch["nav_title"])) for ch in CHAPTERS] + [
         ("ch20_index.xhtml", "Index"),
+        ("ch21_about.xhtml", "About This Edition"),
     ]
     nav_points = [
         f'    <navPoint id="np-{i}" playOrder="{i}">\n'
@@ -2194,6 +2318,8 @@ def main() -> int:
     xhtml_contents["ch20_index.xhtml"] = idx_xhtml
     for lbl, aid in idx_anchors:
         all_page_anchors.append((lbl, "ch20_index.xhtml", aid))
+    xhtml_order.append("ch21_about.xhtml")
+    xhtml_contents["ch21_about.xhtml"] = build_about_xhtml()
 
     if len(fn_index_targets) != len(FOOTNOTES):
         missing = sorted(set(FOOTNOTES.keys()) - set(fn_index_targets.keys()))

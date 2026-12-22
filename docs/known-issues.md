@@ -4,10 +4,15 @@ What the edition may still get wrong, and why.
 
 ## Misread words
 
-The text is an AI OCR of the scan. 68 misreadings found so far are corrected, and the automated worklist for
-broken hyphens and stray characters is at none. But the text has not yet been compared word by word with an
-independent second reading of the scan, so a misread word that is still a real word (*form* for *from*, say) can
-remain. Quote from the scan.
+The text is an AI OCR of the scan, compared word by word with two further readings of the same scan (its own
+text layer and Apple Vision); every disagreement was checked on the scan and the comparison is at none. A word all
+three readings misread in the same way could still remain. Quote from the scan.
+
+## Italics
+
+The OCR lost the book's italics. They were found again from the slant of each word on the scan
+(`scripts/read_slant.py`, `scripts/find_italics.py`); a sample checked on the scan was right, but an odd word may be
+italic that shouldn't be, or the reverse. The footnotes are transcribed by hand and keep their own italics.
 
 ## The book's own mistakes
 

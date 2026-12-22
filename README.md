@@ -62,16 +62,20 @@ The scan, and the AI OCR text this edition is built from (made with ScanRead.AI)
 The text comes from an AI reading (OCR) of a scan of the first edition, made with ScanRead.AI, which reads clean
 1920s type well. On top of it:
 
-- 68 corrections checked against the scan live in `PROOFREADING` in `scripts/build_epub.py`, and all 48 footnotes
+- The whole text has been compared word by word with two further readings of the same scan: the scan's own text
+  layer and Apple Vision. Every place where those two agreed with each other but not with the edition was checked
+  on the scan; [`proofreading/comparison.md`](proofreading/comparison.md) is at none.
+- 76 corrections checked against the scan live in `PROOFREADING` in `scripts/build_epub.py`, and all 48 footnotes
   are transcribed from the scan.
-- [`proofreading/book-errors.md`](proofreading/book-errors.md) records 19 mistakes and inconsistencies in the 1929
-  book itself (*noctual paralysis*, *Eusapia Paladino*, *Dr. Van Eedan*…), which this edition keeps as printed.
+- [`proofreading/book-errors.md`](proofreading/book-errors.md) records 29 mistakes and inconsistencies in the 1929
+  book itself (*noctual paralysis*, *Eusapia Paladino*, *thoughout eternity*…), which this edition keeps as printed.
+- The book's italics, which the OCR lost, were found from the slant of the type on the scan:
+  [`proofreading/italics.md`](proofreading/italics.md) lists all 390.
 - [`proofreading/worklist.md`](proofreading/worklist.md), the automated check for broken hyphens, stray characters
   and similar OCR damage, is at none.
 
-The text has not yet been compared word by word with a second reading of the scan, as the
-[Stout & Allied Families](https://github.com/djstout/stout-and-allied-families) edition has, so an occasional
-misread word may remain. Before you quote it, check the scan: every page is marked.
+A misread word that all three readings got wrong in the same way could still remain. Before you quote the
+edition, check the scan: every page is marked.
 
 ### Found a mistake?
 
@@ -92,6 +96,7 @@ python3 scripts/build_epub.py       # the EPUB, in a few seconds
 python3 scripts/check_epub.py       # should report 0 XML errors and 0 broken links
 python3 scripts/build_pdf.py        # the PDF (brew install weasyprint)
 python3 scripts/find_ocr_errors.py  # the proofreading worklist
+python3 scripts/compare_scan.py     # the word-by-word comparison with the scan
 epubcheck "build/The Projection of the Astral Body.epub"   # the official validator (brew install epubcheck)
 ```
 
@@ -105,7 +110,12 @@ scripts/
   build_pdf.py       typesets the EPUB as a PDF
   check_epub.py      checks a build and counts known problems
   find_ocr_errors.py the proofreading worklist
-proofreading/    the worklist and the book's own mistakes
+  read_scan.py       makes the two further readings of the scan (proofreading/readings/)
+  compare_scan.py    compares the edition with them, word by word
+  read_slant.py      measures how much each word on the scan leans
+  find_italics.py    turns that into the list of italic phrases
+  make_release.py    builds, checks and publishes a GitHub release
+proofreading/    the worklist, the comparison, the italics, the readings and the book's own mistakes
 docs/            how it all works
 build/           the EPUB (the PDF is attached to releases instead)
 ```

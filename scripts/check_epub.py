@@ -13,6 +13,8 @@ import posixpath
 import re
 import sys
 import zipfile
+
+REPO = "https://github.com/djstout/the-projection-of-the-astral-body"
 from pathlib import Path
 from xml.dom import minidom
 
@@ -55,6 +57,8 @@ def main() -> int:
         if not n.endswith(".xhtml"):
             continue
         for ref in re.findall(r'\b(?:href|src|xlink:href)="([^"]+)"', t):
+            if ref == REPO:                    # the edition's one outside link, to its own repository
+                continue
             if ref.startswith(("http:", "https:", "mailto:")):
                 broken.append((n, ref))
                 continue
@@ -95,7 +99,7 @@ def main() -> int:
         "trailing_digit_sup": [
             plain_text(p) for p in paras
             if re.search(r'[.!?:”"\'\)][12](?:\s|$)', plain_text(p))
-            and not re.search(r"No\.\s*1|Exp\.", plain_text(p))
+            and not re.search(r"No\.\s*1|Exp\.|Reader’s Edition \d", plain_text(p))
         ],
         "pipe_char": [plain_text(p) for p in paras if "|" in plain_text(p)],
         "unreferenced_images": unreferenced_images,
