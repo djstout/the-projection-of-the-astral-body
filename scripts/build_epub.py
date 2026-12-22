@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import html
 import re
+import struct
 import sys
 import zipfile
 from datetime import datetime, timezone
@@ -1102,16 +1103,50 @@ def parse_page_blocks(ocr_p: int, raw_text: str, vocab: set[str], first_page_of_
 
 
 # ---------------------------------------------------------------------------
-# Figure HTML helper (CREngine/KOReader-safe div.figure, no vh units!)
+# Figure HTML helper (CREngine/KOReader-safe sRGB JPEG with portrait/landscape sizing)
 # ---------------------------------------------------------------------------
+def jpeg_dimensions(path: Path) -> tuple[int, int]:
+    """Read (width, height) from a baseline JPEG using Python stdlib only."""
+    data = path.read_bytes()
+    i = 2
+    n = len(data)
+    while i < n:
+        while i < n and data[i] != 0xFF:
+            i += 1
+        while i < n and data[i] == 0xFF:
+            i += 1
+        if i >= n:
+            break
+        marker = data[i]
+        i += 1
+        if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7:
+            continue
+        seg_len = struct.unpack(">H", data[i:i + 2])[0]
+        if marker in (0xC0, 0xC1, 0xC2):
+            h, w = struct.unpack(">HH", data[i + 3:i + 7])
+            return w, h
+        i += seg_len
+    return 1000, 1000
+
+
 def render_plate_figure(pl: dict[str, str | int], extra_pb: str = "") -> str:
     title = html.escape(str(pl["title"]))
     caption = html.escape(str(pl["caption"]))
     alt = html.escape(str(pl["alt"]))
+    img_path = ILLUST_DIR / str(pl["file"])
+    w, h = jpeg_dimensions(img_path)
+    ratio = w / h if h else 1.0
+    if ratio < 0.85:
+        img_cls = "plate-portrait"
+    elif ratio <= 1.15:
+        img_cls = "plate-square"
+    else:
+        img_cls = "plate-landscape"
     return (
         f'<div class="figure" id="{pl["id"]}">\n'
-        f'  <p class="figure-img">{extra_pb}<img src="images/{pl["file"]}" alt="{alt}"/></p>\n'
-        f'  <p class="figure-title">{title}</p>\n'
+        f'  <p class="figure-img"><img class="{img_cls}" src="images/{pl["file"]}" '
+        f'width="{w}" height="{h}" alt="{alt}"/></p>\n'
+        f'  <p class="figure-title">{extra_pb}{title}</p>\n'
         f'  <p class="figure-caption">{caption}</p>\n'
         f'</div>'
     )
@@ -1899,13 +1934,12 @@ p.scene-break {
   margin: 1.1em 0;
 }
 
-/* Illustrations / Plates (CREngine-safe, zero vh!) */
+/* Illustrations / Plates (CREngine-safe baseline sRGB JPEG sizing, zero vh!) */
 div.figure {
   text-align: center;
-  margin: 1.25em 0;
-  padding: 0.3em 0;
+  margin: 1.2em 0;
+  padding: 0.25em 0;
   page-break-inside: avoid;
-  break-inside: avoid;
 }
 p.figure-img {
   text-indent: 0;
@@ -1913,9 +1947,22 @@ p.figure-img {
   margin: 0 0 0.45em 0;
 }
 p.figure-img img {
-  max-width: 100%;
+  display: block;
+  margin: 0 auto;
   height: auto;
   border: 1px solid #c9bea8;
+}
+p.figure-img img.plate-landscape {
+  width: 100%;
+  max-width: 100%;
+}
+p.figure-img img.plate-square {
+  width: 82%;
+  max-width: 100%;
+}
+p.figure-img img.plate-portrait {
+  width: 72%;
+  max-width: 100%;
 }
 p.figure-title {
   text-indent: 0;
