@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+*.pyc
+build/*.tmp.epub
+
+# The typeset PDF, rebuilt from the EPUB, attached to the releases
+build/*.pdf
