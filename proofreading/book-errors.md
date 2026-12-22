@@ -23,6 +23,8 @@ genuine 1929 spellings and author/typesetter quirks are preserved faithfully as 
 | p. 132 | `unconsciouness has intervened` | Misprint for `unconsciousness`. Preserved as printed. |
 | p. 191 | `my chilren are, den I go vay` | The speaker’s accent, as printed. |
 | p. 38 | `Jewell, quoted by Ellis` | Printed `Jewell` on p. 38 (and `Jewett` in footnote on p. 199). Preserved as printed. |
+| p. 229 | `“Some thing struck, hard, hard, hard` | Two words, in the quoted war account. Preserved as printed. |
+| p. 235 | `of course in the the dream` | *the* doubled across a line end. Preserved as printed. |
 | p. 43 | `pre-posterious` | Hyphenated and spelled with `-ious` in the 1929 edition. Preserved as printed. |
 | p. 55 | `—plink!—` | Intentional colloquial exclamation by Muldoon. |
 | p. 65 | `Eusapia Paladino` | Single `l` on p. 65; spelled `Eusapia Palladino` on p. 197 footnote and in the Index. Preserved as printed. |

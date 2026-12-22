@@ -28,7 +28,7 @@ OUT_EPUB = BUILD_DIR / "The Projection of the Astral Body.epub"
 
 BOOK_UUID = "urn:uuid:7c4b9e2a-1929-4a8e-b3c1-6e9d5f2a8c14"
 # The Reader's Edition: its number (raise it for each release) and who prepared it
-EDITION, EDITION_YEAR, EDITOR = "1.2", "2026", "Daniel Stout II"
+EDITION, EDITION_YEAR, EDITOR = "1.3", "2026", "Daniel Stout II"
 REPO = "https://github.com/djstout/the-projection-of-the-astral-body"
 BOOK_TITLE = "The Projection of the Astral Body"
 
@@ -1405,12 +1405,20 @@ def build_chapter(
             after_heading = True
         elif kind == "sig":
             txt = render_inline(str(item[1]), chapter_fn_map, seen_fns, page_targets)
+            # a signature in full capitals is printed in small capitals ("Hereward Carrington."); initials stay
+            txt = re.sub(r"\b[A-Z]{2,}(?: [A-Z]{2,})*\b", lambda m: f'<span class="sc">{m.group().title()}</span>', txt)
             out.append(f'<p class="signature">{txt}</p>')
             after_heading = True
         elif kind == "p":
             raw_p = str(item[1])
             rendered = render_inline(raw_p, chapter_fn_map, seen_fns, page_targets)
             cls = ' class="first"' if after_heading else ""
+            if after_heading:
+                # a chapter opens with a drop capital and the rest of its first word in capitals ("THE following"):
+                # the word is set in small capitals here, as in the other Reader's Editions
+                rendered = re.sub(r"^((?:<span class=\"pb\"[^>]*></span>)*“?)([A-Z])([A-Z]+)\b",
+                                  lambda m: f'{m.group(1)}<span class="sc">{m.group(2)}{m.group(3).lower()}</span>',
+                                  rendered)
             out.append(f"<p{cls}>{rendered}</p>")
             after_heading = False
 
@@ -1646,6 +1654,8 @@ published by Rider &amp; Co. in London in February 1929. The copy scanned is the
 readings of the same scan: the scan’s own text layer and Apple Vision. The book’s italics were found from the
 slant of the type on the scan. The twelve plates are cleaned from the scan. The 1929 page numbers are kept: your
 reader’s “go to page” uses them, and the numbers in the <a href="ch20_index.xhtml">Index</a> are links.</p>
+<p>The book names no artist, but the five pen-and-ink drawings of the phantom and its cord are signed
+“W. G. Watts”. The picture of the departure at death is signed too, too faintly in the scan to read in full.</p>
 <p>The book’s own misprints are kept as printed. They are listed, with the pages they are on, in the repository
 named below (<em>proofreading/book-errors.md</em>).</p>
 <p>The book entered the public domain in the United States on 1 January 2025. Hereward Carrington died in 1958 and
@@ -2050,10 +2060,12 @@ p {
 p.first {
   text-indent: 0;
 }
+span.sc {
+  font-variant: small-caps;
+}
 p.signature {
   text-indent: 0;
   text-align: right;
-  font-style: italic;
   color: #1b355c;
   margin: 0.8em 0 1em 0;
 }

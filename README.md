@@ -47,14 +47,17 @@ The scan, and the AI OCR text this edition is built from (made with ScanRead.AI)
 
 - **All twelve plates.** The two portraits, the five pen-and-ink drawings of the phantom and its cord, the Ka, the
   Old Chinese print, the departure at death and the atomic structure of the astral body: cleaned from the scan, each
-  kept on one page with its caption, and listed in a List of Illustrations that links to each one.
+  kept on one page with its caption, and listed in a List of Illustrations that links to each one. The book names
+  no artist; the five drawings are signed "W. G. Watts", and the departure at death carries a signature too faint
+  to read in full.
 - **Footnotes that pop up.** All 48 of the book's footnotes, checked against the scan, link both ways: tap the
   number to read the note, and tap ↩ to go back.
 - **A working index.** The book's index, with an A–Z bar, and each of its 304 page numbers jumps to that page.
 - **The 1929 page numbers.** Each original page is marked, and "go to page" in your reader uses the printed
   numbers (front matter in Roman numerals), so you can cite the book or check the scan.
 - **Clean text.** Line-end hyphens rejoined, running heads and page numbers taken out, quotation marks and dashes
-  set properly, and the chapter titles in the book's own wording.
+  set properly, and the chapter titles in the book's own wording. Each chapter's first word is in small capitals,
+  as the book sets it after its drop capital, and so is Carrington's signature.
 - **A layout that adapts.** Your reader's font, size and day, sepia and dark modes are respected.
 
 ## How accurate is it?
@@ -138,4 +141,5 @@ author's death, including the UK and the EU, it stays in copyright until the end
 not part of this project.
 
 The scan comes from the [Internet Archive](https://archive.org/details/1929MuldoonCarringtonTheProjectionOfTheAstralBody):
-an August 1929 Rider & Co. printing of the first edition, with all twelve plates.
+an August 1929 Rider & Co. printing of the first edition, with all twelve plates. The drawings are signed "W. G. Watts", whose dates are not
+known, so outside the United States they may stay in copyright longer than the text.
