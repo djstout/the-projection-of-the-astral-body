@@ -1,4 +1,4 @@
-# Reader's Edition Plan — *The Projection of the Astral Body* (1929)
+# Anamnesis Edition Plan — *The Projection of the Astral Body* (1929)
 
 **Authors:** Sylvan J. Muldoon & Hereward Carrington  
 **Source Edition:** First Edition (London: Rider & Co., 1929), ~242 pp. + front matter + 12 plates/diagrams  
@@ -22,7 +22,7 @@ Mirroring the clean, reproducible pipeline proven on *Stout & Allied Families*:
 The Projection of the Astral Body/
 ├── original/              # Never edited: 1929 scan PDF, IA auto-EPUB (for comparison), and AI OCR markdown
 ├── artwork/
-│   ├── cover.jpg          # Custom Reader's Edition cover (classic archival/esoteric aesthetic)
+│   ├── cover.jpg          # Custom Anamnesis Edition cover (classic archival/esoteric aesthetic)
 │   └── illustrations/     # All 12 extracted, cleaned plates & diagrams named by printed page (pXXX-...)
 ├── scripts/
 │   ├── build_epub.py      # Reproducible OCR -> EPUB 3.4 build; all scan-verified fixes live in PROOFREADING
@@ -54,9 +54,9 @@ The Projection of the Astral Body/
 ### Phase 3 — Illustrations, Diagrams & Cover Design
 1. Crop, deskew, tone-balance, and clean all 12 original plates from the highest-resolution scan pages into `artwork/illustrations/`.
 2. Consider optional crisp vector redrawn overlays/cleanups for the pure line diagrams (*Route the Phantom Takes*, *Cord-Activity Range*, *Swaying*, *Atomic Structure*) — or clean high-contrast archival halftone/line extractions wrapped in responsive SVG containers so captions never split from plates on Kindle/phones.
-3. Design a bespoke Reader's Edition cover (`artwork/cover.jpg`) fitting a 1929 esoteric/scientific treatise (deep midnight/indigo & warm gold/ivory aesthetic, crisp typography readable at thumbnail size on e-ink and phones).
+3. Design a bespoke Anamnesis Edition cover (`artwork/cover.jpg`) fitting a 1929 esoteric/scientific treatise (deep midnight/indigo & warm gold/ivory aesthetic, crisp typography readable at thumbnail size on e-ink and phones).
 
-### Phase 4 — Reader's Edition EPUB 3.4 Architecture (`scripts/build_epub.py`)
+### Phase 4 — Anamnesis Edition EPUB 3.4 Architecture (`scripts/build_epub.py`)
 Key features tailored specifically to this book (unlike *Stout*, this is narrative/analytical prose with rich scholarly apparatus):
 - **Clean Chapter Structure:** Front matter (Title Page, Publisher's Note, Preface, Carrington's Introduction, Table of Contents, List of Illustrations), every numbered chapter as its own XHTML file, and a working Index (if present in the 1929 edition).
 - **Bidirectional Footnotes:** Every footnote reference in the text links to its note (`epub:type="noteref"` / `epub:type="footnote"`, enabling native pop-up footnotes in Apple Books, KOReader, and Kindle) with a return link (`↩`).

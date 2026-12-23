@@ -1,17 +1,17 @@
 <p align="center">
-  <img src="artwork/cover.jpg" alt="Cover of the Reader's Edition: The Projection of the Astral Body, by Sylvan J. Muldoon and Hereward Carrington, 1929" width="260">
+  <img src="artwork/cover.jpg" alt="Cover of the Anamnesis Edition: The Projection of the Astral Body, by Sylvan J. Muldoon and Hereward Carrington, 1929" width="260">
 </p>
 
 <h1 align="center">The Projection of the Astral Body</h1>
 
 <p align="center">
   <em>by Sylvan J. Muldoon and Hereward Carrington (London: Rider &amp; Co., 1929)</em><br>
-  A Reader's Edition for phones, e-readers and print
+  An Anamnesis Edition for phones, e-readers and print
 </p>
 
 <p align="center">
-  <a href="https://github.com/djstout/the-projection-of-the-astral-body/releases/latest/download/The.Projection.of.the.Astral.Body.epub"><b>Reader's Edition EPUB</b></a> ·
-  <a href="https://github.com/djstout/the-projection-of-the-astral-body/releases/latest/download/The.Projection.of.the.Astral.Body.pdf"><b>Reader's Edition PDF</b></a><br>
+  <a href="https://github.com/djstout/the-projection-of-the-astral-body/releases/latest/download/The.Projection.of.the.Astral.Body.epub"><b>Anamnesis Edition EPUB</b></a> ·
+  <a href="https://github.com/djstout/the-projection-of-the-astral-body/releases/latest/download/The.Projection.of.the.Astral.Body.pdf"><b>Anamnesis Edition PDF</b></a><br>
   <a href="https://archive.org/download/1929MuldoonCarringtonTheProjectionOfTheAstralBody/1929__muldoon_carrington___the_projection_of_the_astral_body.pdf">Original book (PDF)</a> ·
   <a href="https://github.com/djstout/the-projection-of-the-astral-body/releases/tag/v1.0">What's in 1.0</a> ·
   <a href="https://github.com/djstout/the-projection-of-the-astral-body/releases">All releases</a>
@@ -27,7 +27,7 @@ phone or e-reader, or print it.
 
 ## Downloads
 
-### The Reader's Edition
+### The Anamnesis Edition
 
 | File | Description |
 |---|---|

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Reader's Edition EPUB 3.4 of *The Projection of the Astral Body* (1929)
+"""Build the Anamnesis Edition EPUB 3.4 of *The Projection of the Astral Body* (1929)
 by Sylvan J. Muldoon & Hereward Carrington.
 
 Reads the untouched ScanRead.AI OCR output in `original/` and the cleaned 300-DPI
@@ -27,8 +27,8 @@ BUILD_DIR = ROOT / "build"
 OUT_EPUB = BUILD_DIR / "The Projection of the Astral Body.epub"
 
 BOOK_UUID = "urn:uuid:7c4b9e2a-1929-4a8e-b3c1-6e9d5f2a8c14"
-# The Reader's Edition: its number (raise it for each release) and who prepared it
-EDITION, EDITION_YEAR, EDITOR = "1.3", "2026", "Daniel Stout II"
+# The Anamnesis Edition: its number (raise it for each release) and who prepared it
+EDITION, EDITION_YEAR, EDITOR = "1.4", "2026", "Daniel Stout II"
 REPO = "https://github.com/djstout/the-projection-of-the-astral-body"
 BOOK_TITLE = "The Projection of the Astral Body"
 
@@ -1415,7 +1415,7 @@ def build_chapter(
             cls = ' class="first"' if after_heading else ""
             if after_heading:
                 # a chapter opens with a drop capital and the rest of its first word in capitals ("THE following"):
-                # the word is set in small capitals here, as in the other Reader's Editions
+                # the word is set in small capitals here, as in the other Anamnesis Editions
                 rendered = re.sub(r"^((?:<span class=\"pb\"[^>]*></span>)*“?)([A-Z])([A-Z]+)\b",
                                   lambda m: f'{m.group(1)}<span class="sc">{m.group(2)}{m.group(3).lower()}</span>',
                                   rendered)
@@ -1595,7 +1595,7 @@ def build_cover_xhtml() -> str:
 def build_title_xhtml() -> str:
     body = """
 <div class="title-page" epub:type="titlepage">
-  <p class="edition-tag">1929 · Reader’s Edition</p>
+  <p class="edition-tag">1929 · Anamnesis Edition</p>
   <h1 class="book-title">The Projection of the<br/>Astral Body</h1>
   <hr class="ornament-rule"/>
   <p class="book-by">By</p>
@@ -1604,7 +1604,7 @@ def build_title_xhtml() -> str:
   <p class="book-author">Hereward Carrington</p>
   <p class="book-author-sub">Author of <em>Your Psychic Powers: and How to Develop Them</em>,<br/><em>Higher Psychical Development</em>, <em>Modern Psychical Phenomena</em>, etc.</p>
   <p class="colophon-small">London: Rider &amp; Co. · Paternoster House, E.C. · 1929</p>
-  <p class="colophon-small">Reader’s Edition EDITION · Prepared by EDITOR</p>
+  <p class="colophon-small">Anamnesis Edition EDITION · Prepared by EDITOR</p>
 </div>
 """
     return wrap_xhtml(BOOK_TITLE, body.strip().replace("EDITION", EDITION).replace("EDITOR", EDITOR))
@@ -1643,11 +1643,11 @@ def build_epigraphs_xhtml() -> str:
 def build_about_xhtml() -> str:
     """About This Edition: the source, how the text was checked, the copyright, and the edition's credit."""
     body = f"""<div class="chapter-header">
-  <p class="chapter-kicker">Reader’s Edition</p>
+  <p class="chapter-kicker">Anamnesis Edition</p>
   <h1>About This Edition</h1>
   <p class="chapter-fleuron" aria-hidden="true">❦</p>
 </div>
-<p class="first">This Reader’s Edition follows the first edition of <em>The Projection of the Astral Body</em>,
+<p class="first">This Anamnesis Edition follows the first edition of <em>The Projection of the Astral Body</em>,
 published by Rider &amp; Co. in London in February 1929. The copy scanned is the reprint of August 1929.</p>
 <p>The text was read from the Internet Archive’s scan of the book
 (<em>1929MuldoonCarringtonTheProjectionOfTheAstralBody</em>) and checked word by word against two further
@@ -1662,7 +1662,7 @@ named below (<em>proofreading/book-errors.md</em>).</p>
 Sylvan Muldoon in 1969, so where copyright lasts 70 years after the author’s death, as in the UK and the EU, it may
 still be protected: readers there should check their own law before copying or sharing this edition.</p>
 <h2 class="section-heading">This Edition</h2>
-<p class="first">Reader’s Edition {EDITION}, {EDITION_YEAR}. Prepared by {EDITOR}.</p>
+<p class="first">Anamnesis Edition {EDITION}, {EDITION_YEAR}. Prepared by {EDITOR}.</p>
 <p>The latest version, the scan it was made from and the scripts that build it are at
 <a href="{REPO}">{REPO.removeprefix("https://")}</a>, where you can also report a mistake.</p>"""
     return wrap_xhtml("About This Edition", body)
@@ -1685,7 +1685,7 @@ def build_toc_xhtml() -> str:
 
     body = "\n".join([
         '<div class="chapter-header">',
-        '  <p class="chapter-kicker">Reader’s Edition</p>',
+        '  <p class="chapter-kicker">Anamnesis Edition</p>',
         '  <h1>Contents</h1>',
         '  <p class="chapter-fleuron" aria-hidden="true">❦</p>',
         '</div>',
@@ -1834,7 +1834,7 @@ def wrap_xhtml(title: str, body: str) -> str:
 # Palette matches cover: deep indigo (#1b355c) & antique gold (#8b6324).
 # Zero flexbox, zero vh units, zero bare <span> block boxes.
 # ---------------------------------------------------------------------------
-STYLE_CSS = """/* Reader's Edition Stylesheet — KOReader (CREngine), Kindle Colorsoft & Mobile */
+STYLE_CSS = """/* Anamnesis Edition Stylesheet — KOReader (CREngine), Kindle Colorsoft & Mobile */
 body {
   margin: 0;
   padding: 0 0.2em;
@@ -2258,8 +2258,8 @@ def build_opf(xhtml_files: list[str], image_files: list[str]) -> str:
     <meta refines="#creator2" property="file-as">Carrington, Hereward</meta>
     <dc:language>en</dc:language>
     <dc:date>1929</dc:date>
-    <dc:publisher>Rider &amp; Co. (1929) · Reader’s Edition</dc:publisher>
-    <dc:description>A scan-verified Reader’s Edition of the 1929 classic on conscious out-of-body experience, restoring all 12 original plates, all 48 footnotes with pop-up links, 1929 pagination anchors, and a clickable A–Z Index.</dc:description>
+    <dc:publisher>Rider &amp; Co. (1929) · Anamnesis Edition</dc:publisher>
+    <dc:description>A scan-verified Anamnesis Edition of the 1929 classic on conscious out-of-body experience, restoring all 12 original plates, all 48 footnotes with pop-up links, 1929 pagination anchors, and a clickable A–Z Index.</dc:description>
     <dc:rights>First published in 1929; public domain in the United States.</dc:rights>
     <meta property="dcterms:modified">{modified}</meta>
     <meta name="cover" content="cover-img"/>

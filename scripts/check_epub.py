@@ -99,7 +99,7 @@ def main() -> int:
         "trailing_digit_sup": [
             plain_text(p) for p in paras
             if re.search(r'[.!?:”"\'\)][12](?:\s|$)', plain_text(p))
-            and not re.search(r"No\.\s*1|Exp\.|Reader’s Edition \d", plain_text(p))
+            and not re.search(r"No\.\s*1|Exp\.|Anamnesis Edition \d", plain_text(p))
         ],
         "pipe_char": [plain_text(p) for p in paras if "|" in plain_text(p)],
         "unreferenced_images": unreferenced_images,
