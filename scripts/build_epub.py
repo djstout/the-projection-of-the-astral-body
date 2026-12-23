@@ -28,7 +28,7 @@ OUT_EPUB = BUILD_DIR / "The Projection of the Astral Body.epub"
 
 BOOK_UUID = "urn:uuid:7c4b9e2a-1929-4a8e-b3c1-6e9d5f2a8c14"
 # The Anamnesis Edition: its number (raise it for each release) and who prepared it
-EDITION, EDITION_YEAR, EDITOR = "1.4", "2026", "Daniel Stout II"
+EDITION, EDITION_YEAR, EDITOR = "1.5", "2026", "Daniel Stout II"
 REPO = "https://github.com/djstout/the-projection-of-the-astral-body"
 BOOK_TITLE = "The Projection of the Astral Body"
 
@@ -2262,6 +2262,15 @@ def build_opf(xhtml_files: list[str], image_files: list[str]) -> str:
     <dc:description>A scan-verified Anamnesis Edition of the 1929 classic on conscious out-of-body experience, restoring all 12 original plates, all 48 footnotes with pop-up links, 1929 pagination anchors, and a clickable A–Z Index.</dc:description>
     <dc:rights>First published in 1929; public domain in the United States.</dc:rights>
     <meta property="dcterms:modified">{modified}</meta>
+    <meta property="schema:accessMode">textual</meta>
+    <meta property="schema:accessMode">visual</meta>
+    <meta property="schema:accessModeSufficient">textual</meta>
+    <meta property="schema:accessibilityFeature">structuralNavigation</meta>
+    <meta property="schema:accessibilityFeature">printPageNumbers</meta>
+    <meta property="schema:accessibilityFeature">alternativeText</meta>
+    <meta property="schema:accessibilityFeature">tableOfContents</meta>
+    <meta property="schema:accessibilityHazard">none</meta>
+    <meta property="schema:accessibilitySummary">Headings, linked notes, the printed page numbers, and a text description of each plate and illustration.</meta>
     <meta name="cover" content="cover-img"/>
   </metadata>
   <manifest>
